@@ -3,6 +3,7 @@ import { fetchCharacters } from './api'
 import CharacterCard from './components/CharacterCard'
 import ErrorModal from './components/ErrorModal'
 import Loader from './components/Loader'
+import SearchBar from './components/SearchBar'
 import type { Character } from './types'
 
 const MAX_ATTEMPTS = 3
@@ -18,11 +19,13 @@ export default function App() {
   const [hasError, setHasError] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [requestId, setRequestId] = useState(0)
+  const [query, setQuery] = useState('')
+  const [searchName, setSearchName] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
 
-    fetchCharacters(controller.signal)
+    fetchCharacters(controller.signal, searchName)
       .then((results) => {
         setCharacters(results)
         setFailedAttempts(0)
@@ -39,16 +42,33 @@ export default function App() {
       })
 
     return () => controller.abort()
-  }, [requestId])
+  }, [requestId, searchName])
 
   const canRetry = failedAttempts < MAX_ATTEMPTS
   const errorMessage = canRetry ? RETRY_MESSAGE : UNAVAILABLE_MESSAGE
+  const showEmpty = !loading && !hasError && characters.length === 0
 
-  function retry() {
+  function startRequest(name: string) {
+    setSearchName(name)
     setModalOpen(false)
     setHasError(false)
     setLoading(true)
     setRequestId((id) => id + 1)
+  }
+
+  function retry() {
+    startRequest(searchName)
+  }
+
+  function handleQueryChange(value: string) {
+    setQuery(value)
+    // An emptied field brings back the default list without pressing Search.
+    if (!value.trim() && searchName) startRequest('')
+  }
+
+  function handleClear() {
+    setQuery('')
+    if (searchName) startRequest('')
   }
 
   return (
@@ -61,6 +81,14 @@ export default function App() {
       </header>
 
       <main>
+        <SearchBar
+          value={query}
+          disabled={!canRetry}
+          onChange={handleQueryChange}
+          onSearch={() => startRequest(query.trim())}
+          onClear={handleClear}
+        />
+
         {loading && <Loader />}
 
         {!loading && hasError && !modalOpen && (
@@ -78,7 +106,22 @@ export default function App() {
           </div>
         )}
 
-        {!loading && !hasError && (
+        {/* Always in the DOM, so screen readers announce the text when it appears. */}
+        <p
+          role="status"
+          className={showEmpty ? 'py-24 text-center text-lg text-slate-300' : 'sr-only'}
+        >
+          {showEmpty &&
+            (searchName ? (
+              <>
+                No characters found for "<span className="text-morty">{searchName}</span>"
+              </>
+            ) : (
+              'No characters available'
+            ))}
+        </p>
+
+        {!loading && !hasError && characters.length > 0 && (
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {characters.map((character) => (
               <li key={character.id}>
