@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-space: #0b1120;
+  --color-space-light: #16213a;
+  --color-portal: #97ce4c;
+  --color-rick: #44c8f5;
+  --color-morty: #f0e14a;
+}
+
+body {
+  @apply min-h-screen bg-space text-slate-100 antialiased;
+  background-image: radial-gradient(
+    ellipse at top,
+    color-mix(in srgb, var(--color-portal) 18%, transparent),
+    transparent 60%
+  );
+}

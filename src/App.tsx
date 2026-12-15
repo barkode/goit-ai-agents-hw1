@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react'
+import { fetchCharacters } from './api'
+import CharacterCard from './components/CharacterCard'
+import ErrorModal from './components/ErrorModal'
+import Loader from './components/Loader'
+import type { Character } from './types'
+
+const MAX_ATTEMPTS = 3
+
+const RETRY_MESSAGE = 'We could not load the characters. Please try again.'
+const UNAVAILABLE_MESSAGE =
+  'Access to the site is currently unavailable. Please reload the page in your browser later.'
+
+export default function App() {
+  const [characters, setCharacters] = useState<Character[]>([])
+  const [loading, setLoading] = useState(true)
+  const [failedAttempts, setFailedAttempts] = useState(0)
+  const [hasError, setHasError] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [requestId, setRequestId] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetchCharacters(controller.signal)
+      .then((results) => {
+        setCharacters(results)
+        setFailedAttempts(0)
+        setHasError(false)
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setFailedAttempts((count) => count + 1)
+        setHasError(true)
+        setModalOpen(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [requestId])
+
+  const canRetry = failedAttempts < MAX_ATTEMPTS
+  const errorMessage = canRetry ? RETRY_MESSAGE : UNAVAILABLE_MESSAGE
+
+  function retry() {
+    setModalOpen(false)
+    setHasError(false)
+    setLoading(true)
+    setRequestId((id) => id + 1)
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10">
+      <header className="mb-10 text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight text-portal drop-shadow-[0_0_12px_rgba(151,206,76,0.6)] sm:text-5xl">
+          Rick and Morty
+        </h1>
+        <p className="mt-2 text-lg text-rick">Character catalog</p>
+      </header>
+
+      <main>
+        {loading && <Loader />}
+
+        {!loading && hasError && !modalOpen && (
+          <div className="flex flex-col items-center gap-4 py-24 text-center">
+            <p className="max-w-md text-slate-300">{errorMessage}</p>
+            {canRetry && (
+              <button
+                type="button"
+                onClick={retry}
+                className="rounded-lg bg-portal px-5 py-2 font-semibold text-space hover:brightness-110"
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        )}
+
+        {!loading && !hasError && (
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {characters.map((character) => (
+              <li key={character.id}>
+                <CharacterCard character={character} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+
+      {modalOpen && (
+        <ErrorModal
+          message={errorMessage}
+          canRetry={canRetry}
+          onRetry={retry}
+          onClose={() => setModalOpen(false)}
+        />
+      )}
+    </div>
+  )
+}
