@@ -1,10 +1,11 @@
-import type { Character, CharacterStatus } from '../types'
+import type { Character } from '../types'
 
-const statusDot: Record<CharacterStatus, string> = {
+const statusDot: Partial<Record<string, string>> = {
   Alive: 'bg-portal',
   Dead: 'bg-red-500',
-  unknown: 'bg-slate-400',
 }
+
+const fallbackDot = 'bg-slate-400'
 
 interface Props {
   character: Character
@@ -26,7 +27,7 @@ export default function CharacterCard({ character }: Props) {
           {character.name}
         </h2>
         <p className="flex items-center gap-2 text-sm">
-          <span className={`size-2.5 rounded-full ${statusDot[character.status]}`} aria-hidden="true" />
+          <span className={`size-2.5 rounded-full ${statusDot[character.status] ?? fallbackDot}`} aria-hidden="true" />
           <span className="text-slate-400">Status:</span>
           <span>{character.status}</span>
         </p>

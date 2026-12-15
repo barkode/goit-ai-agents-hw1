@@ -1,9 +1,8 @@
-export type CharacterStatus = 'Alive' | 'Dead' | 'unknown'
-
 export interface Character {
   id: number
   name: string
-  status: CharacterStatus
+  /** The API uses 'Alive', 'Dead' or 'unknown', but the value is not guaranteed. */
+  status: string
   species: string
   image: string
 }

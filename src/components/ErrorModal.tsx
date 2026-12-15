@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+
 interface Props {
   message: string
   canRetry: boolean
@@ -6,41 +8,58 @@ interface Props {
 }
 
 export default function ErrorModal({ message, canRetry, onRetry, onClose }: Props) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const retryRef = useRef<HTMLButtonElement>(null)
+
+  // showModal() makes the rest of the page inert, keeps Tab focus inside
+  // the dialog and turns the Esc key into a "cancel" event.
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (!dialog.open) dialog.showModal()
+    ;(retryRef.current ?? closeRef.current)?.focus()
+    return () => dialog.close()
+  }, [canRetry])
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="error-title"
-        aria-describedby="error-message"
-        className="w-full max-w-md rounded-2xl border-2 border-red-500/70 bg-space-light p-6 text-center shadow-2xl"
-      >
-        <h2 id="error-title" className="mb-3 text-2xl font-bold text-morty">
-          {canRetry ? 'Something went wrong' : 'Site is unavailable'}
-        </h2>
-        <p id="error-message" className="mb-6 text-slate-300">
-          {message}
-        </p>
-        <div className="flex justify-center gap-3">
+    <dialog
+      ref={dialogRef}
+      role="alertdialog"
+      aria-labelledby="error-title"
+      aria-describedby="error-message"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-2 border-red-500/70 bg-space-light p-6 text-center text-slate-100 shadow-2xl backdrop:bg-black/70"
+    >
+      <h2 id="error-title" className="mb-3 text-2xl font-bold text-morty">
+        {canRetry ? 'Something went wrong' : 'Site is unavailable'}
+      </h2>
+      <p id="error-message" className="mb-6 text-slate-300">
+        {message}
+      </p>
+      <div className="flex justify-center gap-3">
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          className="rounded-lg border border-slate-500 px-5 py-2 font-semibold hover:bg-slate-700"
+        >
+          Close
+        </button>
+        {canRetry && (
           <button
+            ref={retryRef}
             type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-500 px-5 py-2 font-semibold hover:bg-slate-700"
+            onClick={onRetry}
+            className="rounded-lg bg-portal px-5 py-2 font-semibold text-space hover:brightness-110"
           >
-            Close
+            Retry
           </button>
-          {canRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              autoFocus
-              className="rounded-lg bg-portal px-5 py-2 font-semibold text-space hover:brightness-110"
-            >
-              Retry
-            </button>
-          )}
-        </div>
+        )}
       </div>
-    </div>
+    </dialog>
   )
 }
