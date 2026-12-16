@@ -86,7 +86,7 @@ export default function App() {
       <main>
         {/* The theme switch sits in the search row, but outside the search form.
             On mobile it is placed over the free slot at the end of the button row. */}
-        <div className="relative mx-auto mb-10 max-w-2xl sm:flex sm:items-end sm:gap-3">
+        <div className="relative mx-auto mb-10 max-w-2xl sm:flex sm:items-end sm:gap-(--theme-toggle-gap)">
           <SearchBar
             value={query}
             disabled={!canRetry}

@@ -35,7 +35,7 @@ export default function ThemeToggle({ theme, onToggle }: Props) {
       onClick={onToggle}
       aria-label={label}
       title={label}
-      className="grid size-11 flex-none place-items-center rounded-full border-2 border-portal bg-[radial-gradient(circle,#e8ffb8_0%,#97ce4c_55%,#3f7a12_100%)] shadow-[0_0_14px] shadow-portal/60 transition hover:scale-105 hover:shadow-portal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading dark:bg-[radial-gradient(circle,#2c5a0c_0%,#1f3d0a_60%,#0b1120_100%)]"
+      className="grid size-(--theme-toggle-size) flex-none place-items-center rounded-full border-2 border-portal bg-[radial-gradient(circle,#e8ffb8_0%,#97ce4c_55%,#3f7a12_100%)] shadow-[0_0_14px] shadow-portal/60 transition hover:scale-105 hover:shadow-portal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heading dark:bg-[radial-gradient(circle,#2c5a0c_0%,#1f3d0a_60%,#0b1120_100%)]"
     >
       {/* The icon shows the theme the button switches to. */}
       {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
