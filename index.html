@@ -5,6 +5,21 @@
     <link rel="icon" type="image/svg+xml" href="/portal.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rick and Morty Characters</title>
+    <script>
+      // Apply the theme before the page draws, so it does not flash.
+      // The only place that picks the starting theme: the saved theme, else the
+      // operating system theme. src/theme.ts reads the result from the "dark" class.
+      (function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem('theme')
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        if (theme === 'dark') document.documentElement.classList.add('dark')
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

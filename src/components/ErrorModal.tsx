@@ -32,12 +32,12 @@ export default function ErrorModal({ message, canRetry, onRetry, onClose }: Prop
         event.preventDefault()
         onClose()
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-2 border-red-500/70 bg-space-light p-6 text-center text-slate-100 shadow-2xl backdrop:bg-black/70"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-2 border-red-500/70 bg-surface p-6 text-center text-fg shadow-2xl backdrop:bg-black/70"
     >
-      <h2 id="error-title" className="mb-3 text-2xl font-bold text-morty">
+      <h2 id="error-title" className="mb-3 text-2xl font-bold text-name">
         {canRetry ? 'Something went wrong' : 'Site is unavailable'}
       </h2>
-      <p id="error-message" className="mb-6 text-slate-300">
+      <p id="error-message" className="mb-6 text-fg-soft">
         {message}
       </p>
       <div className="flex justify-center gap-3">
@@ -45,7 +45,7 @@ export default function ErrorModal({ message, canRetry, onRetry, onClose }: Prop
           ref={closeRef}
           type="button"
           onClick={onClose}
-          className="rounded-lg border border-slate-500 px-5 py-2 font-semibold hover:bg-slate-700"
+          className="rounded-lg border border-slate-500 px-5 py-2 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700"
         >
           Close
         </button>

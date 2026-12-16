@@ -1,15 +1,54 @@
 @import "tailwindcss";
 
+/* The dark theme is on when <html> has the "dark" class (see index.html and src/theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-space: #0b1120;
-  --color-space-light: #16213a;
   --color-portal: #97ce4c;
   --color-rick: #44c8f5;
   --color-morty: #f0e14a;
 }
 
+/* Colors by role. Light theme values; text colors keep a contrast of at least 4.5:1. */
+:root {
+  color-scheme: light;
+  --page: #e6eef6;
+  --surface: #ffffff;
+  --fg: #0f172a;
+  --fg-soft: #334155;
+  --fg-muted: #475569;
+  --name: #7a6400;
+  --accent: #03699f;
+  --heading: #3b6e12;
+}
+
+/* Dark theme values: the original site colors. */
+.dark {
+  color-scheme: dark;
+  --page: #0b1120;
+  --surface: #16213a;
+  --fg: #f1f5f9;
+  --fg-soft: #cbd5e1;
+  --fg-muted: #94a3b8;
+  --name: var(--color-morty);
+  --accent: var(--color-rick);
+  --heading: var(--color-portal);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-fg-muted: var(--fg-muted);
+  --color-name: var(--name);
+  --color-accent: var(--accent);
+  --color-heading: var(--heading);
+}
+
 body {
-  @apply min-h-screen bg-space text-slate-100 antialiased;
+  @apply min-h-screen bg-page text-fg antialiased;
   background-image: radial-gradient(
     ellipse at top,
     color-mix(in srgb, var(--color-portal) 18%, transparent),

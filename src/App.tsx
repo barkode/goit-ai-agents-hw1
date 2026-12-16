@@ -4,6 +4,8 @@ import CharacterCard from './components/CharacterCard'
 import ErrorModal from './components/ErrorModal'
 import Loader from './components/Loader'
 import SearchBar from './components/SearchBar'
+import ThemeToggle from './components/ThemeToggle'
+import { useTheme } from './theme'
 import type { Character } from './types'
 
 const MAX_ATTEMPTS = 3
@@ -21,6 +23,7 @@ export default function App() {
   const [requestId, setRequestId] = useState(0)
   const [query, setQuery] = useState('')
   const [searchName, setSearchName] = useState('')
+  const { theme, toggleTheme } = useTheme()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -74,26 +77,33 @@ export default function App() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <header className="mb-10 text-center">
-        <h1 className="text-4xl font-extrabold tracking-tight text-portal drop-shadow-[0_0_12px_rgba(151,206,76,0.6)] sm:text-5xl">
+        <h1 className="text-4xl font-extrabold tracking-tight text-heading drop-shadow-[0_0_12px_rgba(151,206,76,0.6)] sm:text-5xl">
           Rick and Morty
         </h1>
-        <p className="mt-2 text-lg text-rick">Character catalog</p>
+        <p className="mt-2 text-lg text-accent">Character catalog</p>
       </header>
 
       <main>
-        <SearchBar
-          value={query}
-          disabled={!canRetry}
-          onChange={handleQueryChange}
-          onSearch={() => startRequest(query.trim())}
-          onClear={handleClear}
-        />
+        {/* The theme switch sits in the search row, but outside the search form.
+            On mobile it is placed over the free slot at the end of the button row. */}
+        <div className="relative mx-auto mb-10 max-w-2xl sm:flex sm:items-end sm:gap-3">
+          <SearchBar
+            value={query}
+            disabled={!canRetry}
+            onChange={handleQueryChange}
+            onSearch={() => startRequest(query.trim())}
+            onClear={handleClear}
+          />
+          <div className="absolute right-0 bottom-0 sm:static">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </div>
+        </div>
 
         {loading && <Loader />}
 
         {!loading && hasError && !modalOpen && (
           <div className="flex flex-col items-center gap-4 py-24 text-center">
-            <p className="max-w-md text-slate-300">{errorMessage}</p>
+            <p className="max-w-md text-fg-soft">{errorMessage}</p>
             {canRetry && (
               <button
                 type="button"
@@ -109,12 +119,12 @@ export default function App() {
         {/* Always in the DOM, so screen readers announce the text when it appears. */}
         <p
           role="status"
-          className={showEmpty ? 'py-24 text-center text-lg text-slate-300' : 'sr-only'}
+          className={showEmpty ? 'py-24 text-center text-lg text-fg-soft' : 'sr-only'}
         >
           {showEmpty &&
             (searchName ? (
               <>
-                No characters found for "<span className="text-morty">{searchName}</span>"
+                No characters found for "<span className="text-name">{searchName}</span>"
               </>
             ) : (
               'No characters available'

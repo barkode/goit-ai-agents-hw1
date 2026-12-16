@@ -15,8 +15,8 @@ export default function SearchBar({ value, disabled, onChange, onSearch, onClear
   }
 
   return (
-    <form role="search" onSubmit={handleSubmit} className="mx-auto mb-10 max-w-2xl">
-      <label htmlFor="character-search" className="mb-2 block font-semibold text-rick">
+    <form role="search" onSubmit={handleSubmit} className="min-w-0 flex-1">
+      <label htmlFor="character-search" className="mb-2 block font-semibold text-accent">
         Search by name
       </label>
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -28,9 +28,10 @@ export default function SearchBar({ value, disabled, onChange, onSearch, onClear
           placeholder="e.g. Rick"
           autoComplete="off"
           onChange={(event) => onChange(event.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-portal/40 bg-space-light px-4 py-2 text-slate-100 placeholder:text-slate-500 focus:border-portal focus:outline-none focus:ring-2 focus:ring-portal/50 disabled:opacity-50"
+          className="min-w-0 flex-1 rounded-lg border border-portal/40 bg-surface px-4 py-2 text-fg placeholder:text-slate-500 focus:border-portal focus:outline-none focus:ring-2 focus:ring-portal/50 disabled:opacity-50"
         />
-        <div className="flex gap-3">
+        {/* pr-14 keeps room for the theme switch on mobile (see App.tsx). */}
+        <div className="flex gap-3 pr-14 sm:pr-0">
           <button
             type="submit"
             disabled={disabled || !value.trim()}
@@ -42,7 +43,7 @@ export default function SearchBar({ value, disabled, onChange, onSearch, onClear
             type="button"
             onClick={onClear}
             disabled={disabled || !value}
-            className="flex-1 rounded-lg border border-slate-500 px-5 py-2 font-semibold hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+            className="flex-1 rounded-lg border border-slate-500 px-5 py-2 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
           >
             Clear
           </button>
