@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchCharacters } from './api'
 import CharacterCard from './components/CharacterCard'
+import CharacterModal from './components/CharacterModal'
 import ErrorModal from './components/ErrorModal'
 import Loader from './components/Loader'
 import SearchBar from './components/SearchBar'
@@ -24,6 +25,7 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [searchName, setSearchName] = useState('')
   const { theme, toggleTheme } = useTheme()
+  const [selected, setSelected] = useState<{ character: Character; card: HTMLElement } | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -52,6 +54,7 @@ export default function App() {
   const showEmpty = !loading && !hasError && characters.length === 0
 
   function startRequest(name: string) {
+    setSelected(null)
     setSearchName(name)
     setModalOpen(false)
     setHasError(false)
@@ -135,12 +138,20 @@ export default function App() {
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {characters.map((character) => (
               <li key={character.id}>
-                <CharacterCard character={character} />
+                <CharacterCard character={character} onSelect={(c, card) => setSelected({ character: c, card })} />
               </li>
             ))}
           </ul>
         )}
       </main>
+
+      {selected && (
+        <CharacterModal
+          character={selected.character}
+          returnFocusTo={selected.card}
+          onClose={() => setSelected(null)}
+        />
+      )}
 
       {modalOpen && (
         <ErrorModal
