@@ -5,5 +5,6 @@ const statusDot: Partial<Record<string, string>> = {
 
 /** Tailwind class for the status dot; unknown values get a grey dot. */
 export function statusDotClass(status: string): string {
-  return statusDot[status] ?? 'bg-slate-400'
+  // Object.hasOwn skips inherited keys such as "constructor" or "toString".
+  return (Object.hasOwn(statusDot, status) && statusDot[status]) || 'bg-slate-400'
 }
