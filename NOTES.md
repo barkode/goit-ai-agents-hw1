@@ -243,6 +243,13 @@ plan mode:
 - Перезавантаження сторінки, введення `rick` і Enter: 20 карток із «Rick» в імені, елемент `role="status"` знову прихований.
 - Перегляд консолі після перезавантаження: лише службові повідомлення Vite і підказка React DevTools, помилок немає.
 
+### Code review of the commit
+
+Рев'ю коміту `20f2f88` («feat: add search by name to character catalog») зроблено після коміту, а не перед ним. На той час уже були закомічені Feature 3 і 4 і виправлення `f13bf2c`.
+
+1. Запуск `/code-review 20f2f88`. Результат: «No important findings».
+2. Код не змінювався.
+
 ## Feature 3
 
 ### Prompt
