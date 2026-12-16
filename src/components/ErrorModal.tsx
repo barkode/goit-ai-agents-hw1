@@ -14,12 +14,18 @@ export default function ErrorModal({ message, canRetry, onRetry, onClose }: Prop
 
   // showModal() makes the rest of the page inert, keeps Tab focus inside
   // the dialog and turns the Esc key into a "cancel" event.
+  // The browser does not return focus when React removes the dialog,
+  // so it is returned by hand to where it was before the dialog opened.
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
+    const returnFocusTo = dialog.open ? null : document.activeElement
     if (!dialog.open) dialog.showModal()
     ;(retryRef.current ?? closeRef.current)?.focus()
-    return () => dialog.close()
+    return () => {
+      dialog.close()
+      if (returnFocusTo instanceof HTMLElement && returnFocusTo.isConnected) returnFocusTo.focus()
+    }
   }, [canRetry])
 
   return (

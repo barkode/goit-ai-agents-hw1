@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { fetchCharacters } from './api'
 import CharacterCard from './components/CharacterCard'
 import CharacterModal from './components/CharacterModal'
 import ErrorModal from './components/ErrorModal'
 import Loader from './components/Loader'
+import Pagination from './components/Pagination'
 import SearchBar from './components/SearchBar'
 import ThemeToggle from './components/ThemeToggle'
 import { useTheme } from './theme'
@@ -24,15 +25,31 @@ export default function App() {
   const [requestId, setRequestId] = useState(0)
   const [query, setQuery] = useState('')
   const [searchName, setSearchName] = useState('')
+  const [page, setPage] = useState(1)
+  const [pages, setPages] = useState(0)
+  // Marks where the results start, for scrolling on Previous/Next.
+  const resultsTopRef = useRef<HTMLDivElement>(null)
+  // During a retry the error block stays on the page, so its Retry button
+  // keeps focus, and the error popup can return focus to it.
+  const [retrying, setRetrying] = useState(false)
+  const inlineRetryRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  // Set when a retry succeeds while focus is on the inline Retry. That button
+  // is then removed, so focus goes to the first card of the loaded list.
+  const focusFirstCardRef = useRef(false)
   const { theme, toggleTheme } = useTheme()
   const [selected, setSelected] = useState<{ character: Character; card: HTMLElement } | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
 
-    fetchCharacters(controller.signal, searchName)
-      .then((results) => {
+    fetchCharacters(controller.signal, searchName, page)
+      .then(({ results, pages }) => {
+        if (inlineRetryRef.current && document.activeElement === inlineRetryRef.current) {
+          focusFirstCardRef.current = true
+        }
         setCharacters(results)
+        setPages(pages)
         setFailedAttempts(0)
         setHasError(false)
       })
@@ -43,27 +60,47 @@ export default function App() {
         setModalOpen(true)
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false)
+        if (controller.signal.aborted) return
+        setLoading(false)
+        setRetrying(false)
       })
 
     return () => controller.abort()
-  }, [requestId, searchName])
+  }, [requestId, searchName, page])
+
+  useEffect(() => {
+    if (loading || !focusFirstCardRef.current) return
+    focusFirstCardRef.current = false
+    listRef.current?.querySelector('button')?.focus()
+  }, [loading, characters])
 
   const canRetry = failedAttempts < MAX_ATTEMPTS
   const errorMessage = canRetry ? RETRY_MESSAGE : UNAVAILABLE_MESSAGE
   const showEmpty = !loading && !hasError && characters.length === 0
 
-  function startRequest(name: string) {
+  function startRequest(name: string, pageNumber = 1) {
     setSelected(null)
+    // A new query has its own page count, so the old pagination is hidden.
+    if (name !== searchName) setPages(0)
     setSearchName(name)
+    setPage(pageNumber)
     setModalOpen(false)
     setHasError(false)
+    setRetrying(false)
     setLoading(true)
     setRequestId((id) => id + 1)
   }
 
   function retry() {
-    startRequest(searchName)
+    startRequest(searchName, page)
+    setRetrying(true)
+  }
+
+  // Focus stays on the pressed button (it is not removed while loading).
+  // The page scrolls now, so the loader and then the new list start at the top.
+  function goToPage(pageNumber: number) {
+    startRequest(searchName, pageNumber)
+    resultsTopRef.current?.scrollIntoView({ block: 'start' })
   }
 
   function handleQueryChange(value: string) {
@@ -74,7 +111,7 @@ export default function App() {
 
   function handleClear() {
     setQuery('')
-    if (searchName) startRequest('')
+    if (searchName || page !== 1) startRequest('')
   }
 
   return (
@@ -102,18 +139,22 @@ export default function App() {
           </div>
         </div>
 
-        {loading && <Loader />}
+        <div ref={resultsTopRef} className="scroll-mt-4" />
+        {loading && !retrying && <Loader />}
 
-        {!loading && hasError && !modalOpen && (
+        {/* Also stays under the error popup, so the popup can return focus to Retry. */}
+        {(hasError || retrying) && (
           <div className="flex flex-col items-center gap-4 py-24 text-center">
             <p className="max-w-md text-fg-soft">{errorMessage}</p>
             {canRetry && (
               <button
+                ref={inlineRetryRef}
                 type="button"
-                onClick={retry}
-                className="rounded-lg bg-portal px-5 py-2 font-semibold text-space hover:brightness-110"
+                aria-disabled={retrying}
+                onClick={() => !retrying && retry()}
+                className="rounded-lg bg-portal px-5 py-2 font-semibold text-space hover:brightness-110 aria-disabled:cursor-wait aria-disabled:opacity-70"
               >
-                Retry
+                {retrying ? 'Retrying…' : 'Retry'}
               </button>
             )}
           </div>
@@ -135,13 +176,27 @@ export default function App() {
         </p>
 
         {!loading && !hasError && characters.length > 0 && (
-          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <ul ref={listRef} className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {characters.map((character) => (
               <li key={character.id}>
                 <CharacterCard character={character} onSelect={(c, card) => setSelected({ character: c, card })} />
               </li>
             ))}
           </ul>
+        )}
+
+        {/* Stays mounted while loading and after an error, so the pressed
+            button keeps focus. The error popup returns focus to it.
+            The buttons are off then: after an error, `page` is the page that
+            failed, so Next would skip it. Retry is the way on. */}
+        {pages > 1 && (
+          <Pagination
+            page={page}
+            pages={pages}
+            disabled={loading || hasError}
+            onPrevious={() => goToPage(page - 1)}
+            onNext={() => goToPage(page + 1)}
+          />
         )}
       </main>
 
